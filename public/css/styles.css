@@ -8,15 +8,27 @@ body {
 }
 
 .navbar {
-    background-color: #343a40;
+    /* use a light background so black links are readable */
+    background-color: #f8f9fa;
 }
 
 .navbar-brand, .nav-link {
-    color: #ffffff !important;
+    /* Top navigation links should be black per design request */
+    color: #000000 !important;
 }
 
-.navbar-brand:hover, .nav-link:hover {
-    color: #adb5bd !important;
+.navbar .nav-link, .navbar .navbar-brand, .navbar .navbar-text {
+    color: #000000 !important;
+}
+
+.navbar-brand:hover, .nav-link:hover, .navbar .nav-link:hover {
+    /* Slightly darker on hover for contrast */
+    color: #212529 !important;
+}
+
+/* Ensure navbar buttons (cart button) have readable text on light background */
+.navbar .btn, .navbar .btn-outline-success {
+    color: #000 !important;
 }
 
 .hero-section {
@@ -25,7 +37,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ffffff;
+    color: #000000; /* make hero text black per request */
     text-align: center;
 }
 
@@ -49,6 +61,12 @@ body {
 
 .product-card {
     margin-bottom: 2rem;
+}
+
+/* Ensure product images share a consistent aspect and crop nicely */
+.card-img-top {
+    height: 220px;
+    object-fit: cover;
 }
 
 .footer {
