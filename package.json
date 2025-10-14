@@ -1,0 +1,24 @@
+{
+  "name": "fashion-ecommerce",
+  "version": "1.0.0",
+  "description": "A responsive e-commerce website for a fashion brand specializing in office wear for men and women.",
+  "main": "public/index.html",
+  "scripts": {
+    "start": "live-server public",
+    "build": "echo 'Build step can be added here.'"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.0"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.1"
+  },
+  "keywords": [
+    "ecommerce",
+    "fashion",
+    "bootstrap",
+    "responsive"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}
