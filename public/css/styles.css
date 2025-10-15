@@ -68,10 +68,43 @@ body {
     align-items: center;
 }
 
+/* Center the entire product grid section on the page */
+#product-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+#product-grid > .container {
+    text-align: center;
+}
+
 .product-card {
     margin-bottom: 2rem;
     justify-content: center;
     
+}
+
+/* Center products within the products grid (applies to dynamic and static grids) */
+#product-grid .row,
+.product-grid .row {
+    justify-content: center; /* horizontally center the columns */
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* Center card content and media inside the product grid */
+#product-grid .card,
+.product-grid .card {
+    text-align: center;
+}
+
+#product-grid .card-img-top,
+.product-grid .card-img-top {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* Ensure product images share a consistent aspect and crop nicely */

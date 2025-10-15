@@ -62,21 +62,21 @@ document.addEventListener('DOMContentLoaded', function () {
         <div class="image-content">
             <div class="product-showcase">
                 <div class="product-image active">
-                    <img src="https://images.unsplash.com/photo-1593030103066-0093718efeb9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Professional Business Suit">
+                    <img src="assets/products/full-attire.JPG" alt="Professional Business Suit" onerror="this.src='assets/products/classic-blazer.JPG'">
                     <div class="product-info">
                         <h3>Executive Collection</h3>
                         <p>Premium tailored suits</p>
                     </div>
                 </div>
                 <div class="product-image next">
-                    <img src="https://images.unsplash.com/photo-1583496661160-fb5886a13d77?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Business Casual Attire">
+                    <img src="assets/products/casual-polo.JPG" alt="Business Casual Attire" onerror="this.src='assets/products/fit shirt.JPG'">
                     <div class="product-info">
                         <h3>Business Casual</h3>
                         <p>Comfort meets professionalism</p>
                     </div>
                 </div>
                 <div class="product-image prev">
-                    <img src="https://images.unsplash.com/photo-1582142306909-195724d1a6ee?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Professional Blouses">
+                    <img src="assets/products/office-dress.JPG" alt="Professional Blouses" onerror="this.src='assets/products/Dress.JPG'">
                     <div class="product-info">
                         <h3>Women's Collection</h3>
                         <p>Elegant office wear</p>
