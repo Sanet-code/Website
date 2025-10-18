@@ -1,39 +1,45 @@
 // Inject component HTML into the page so the static `index.html` shows content
 document.addEventListener('DOMContentLoaded', function () {
 	var navbar = `
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-	<div class="container">
-		<a class="navbar-brand" href="index.html"><b> APEX ATTIRE</b></a>
-		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-			<span class="navbar-toggler-icon"></span>
+<nav class="navbar navbar-expand-lg navbar-light bg-light py-3">
+	<div class="container-fluid px-4">
+		<!-- Brand -->
+		<a class="navbar-brand me-3" href="index.html">
+			<span class="brand-apex">APEX</span>
+			<span class="brand-attire">ATTIRE</span>
+		</a>
+		
+		<!-- Search Box (always visible) -->
+		<div class="search-container flex-grow-1 me-3" style="max-width: 500px;">
+			<div class="search-bar">
+				<input type="text" class="search-input" placeholder="Search products...">
+				<button class="search-btn">
+					<i class="fas fa-search"></i>
+				</button>
+			</div>
+		</div>
+		
+		<!-- Cart Button (always visible) -->
+		<button class="btn btn-outline-success me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
+			<i class="fas fa-shopping-cart"></i> Cart <span id="cart-count" class="badge bg-danger ms-2">0</span>
 		</button>
-		<div class="collapse navbar-collapse" id="navbarNav">
-			<ul class="navbar-nav me-auto mb-2 mb-lg-0">
-				<li class="nav-item">
-					<a class="nav-link" data-page="home" href="home.html">Home</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" data-page="products" href="products.html">Products</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" data-page="about" href="about.html">About</a>
-				</li>
-				<li class="nav-item">
-					<a class="nav-link" data-page="contact" href="contact.html">Contact</a>
-				</li>
-			</ul>
-            <div class="search-container">
-                <div class="search-bar">
-                    <input type="text" class="search-input" placeholder="Search for products, brands, or categories...">
-                    <button class="search-btn">
-                        <i class="fas fa-search"></i>
-                    </button>
-                </div>
-            </div>
-			<!-- Cart button opens the offcanvas cart -->
-			<button class="btn btn-outline-success" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas" aria-controls="cartOffcanvas">
-				Cart <span id="cart-count" class="badge bg-danger ms-2">0</span>
+		
+		<!-- Menu Toggler with Dropdown -->
+		<div class="dropdown">
+			<button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+				<span class="navbar-toggler-icon"></span>
 			</button>
+			
+			<!-- Dropdown Menu -->
+			<ul class="dropdown-menu dropdown-menu-end shadow-lg">
+				<li><a class="dropdown-item" data-page="home" href="home.html"><i class="fas fa-home me-2"></i> Home</a></li>
+				<li><hr class="dropdown-divider"></li>
+				<li><a class="dropdown-item" data-page="products" href="products.html"><i class="fas fa-shopping-bag me-2"></i> Products</a></li>
+				<li><hr class="dropdown-divider"></li>
+				<li><a class="dropdown-item" data-page="about" href="about.html"><i class="fas fa-info-circle me-2"></i> About</a></li>
+				<li><hr class="dropdown-divider"></li>
+				<li><a class="dropdown-item" data-page="contact" href="contact.html"><i class="fas fa-envelope me-2"></i> Contact</a></li>
+			</ul>
 		</div>
 	</div>
 </nav>
@@ -191,15 +197,35 @@ document.addEventListener('DOMContentLoaded', function () {
 		return 39.99;
 	}
 
+	function getGender(name) {
+		var n = name.toLowerCase();
+		// Women's keywords
+		if (n.indexOf('women') !== -1 || n.indexOf('dress') !== -1 || n.indexOf('skirt') !== -1 || 
+		    n.indexOf('pencil') !== -1 || n.indexOf('wshoe') !== -1 || n.indexOf('flat shoe') !== -1) {
+			return 'Women';
+		}
+		// Men's keywords
+		if (n.indexOf('men') !== -1 || n.indexOf('tie') !== -1 || n.indexOf('bow') !== -1 || 
+		    n.indexOf('formal-shoe') !== -1 || n.indexOf('full-attire') !== -1) {
+			return 'Men';
+		}
+		// Default based on other patterns
+		if (n.indexOf('blazer') !== -1 && n.indexOf('red') !== -1) return 'Women';
+		if (n.indexOf('coat') !== -1 && n.indexOf('woal') === -1) return 'Men';
+		return 'Unisex';
+	}
+
 	var PRODUCTS = IMAGE_FILES.map(function (f, idx) {
 		var title = fileToTitle(f);
+		var gender = getGender(f);
 		return {
 			id: String(idx + 1),
 			slug: slugify(f),
 			title: title,
 			price: priceFor(f),
 			img: 'assets/products/' + f,
-			description: 'Product: ' + title + '. Stylish and high quality.'
+			description: 'Product: ' + title + '. Stylish and high quality.',
+			gender: gender
 		};
 	});
 
@@ -209,64 +235,214 @@ document.addEventListener('DOMContentLoaded', function () {
 	function renderProducts() {
 		var container = document.getElementById('product-grid');
 		if (!container) return;
+		
+		// Group products by gender
+		var menProducts = PRODUCTS.filter(function(p) { return p.gender === 'Men'; });
+		var womenProducts = PRODUCTS.filter(function(p) { return p.gender === 'Women'; });
+		var unisexProducts = PRODUCTS.filter(function(p) { return p.gender === 'Unisex'; });
+		
 		var html = '<div class="container mt-5">';
-		html += '<h2 class="text-center mb-4">Our Products</h2>';
-		html += '<div class="row">';
-		PRODUCTS.forEach(function (p) {
-			html += '<div class="col-md-4 mb-4">';
-			html += '<div class="card">';
-			// Link to product detail page and use lazy loading on images
-			html += '<a href="product.html?id=' + p.id + '">';
-			html += '<img src="' + p.img + '" loading="lazy" class="card-img-top" alt="' + p.title + '">';
-			html += '</a>';
-			html += '<div class="card-body">';
-			html += '<h5 class="card-title">' + p.title + '</h5>';
-			html += '<p class="card-text">' + '$' + Number(p.price).toFixed(2) + '</p>';
-			html += '<button class="btn btn-primary add-to-cart" data-id="' + p.id + '" data-title="' + p.title + '" data-price="' + p.price + '">Add to Cart</button>';
-			html += ' <a class="btn btn-outline-secondary" href="product.html?id=' + p.id + '">View</a>';
-			html += '</div></div></div>';
-		});
+		html += '<h2 class="text-center mb-5">Our Products</h2>';
+		
+		// Category filter buttons
+		html += '<div class="text-center mb-4">';
+		html += '<div class="btn-group" role="group">';
+		html += '<button class="btn btn-outline-primary active" onclick="filterProducts(\'all\')">All Products</button>';
+		html += '<button class="btn btn-outline-primary" onclick="filterProducts(\'Men\')">Men\'s</button>';
+		html += '<button class="btn btn-outline-primary" onclick="filterProducts(\'Women\')">Women\'s</button>';
+		html += '<button class="btn btn-outline-primary" onclick="filterProducts(\'Unisex\')">Unisex</button>';
 		html += '</div></div>';
+		
+		// Men's Section
+		if (menProducts.length > 0) {
+			html += '<div class="category-section" data-category="Men">';
+			html += '<h3 class="text-start mb-3 mt-4"><i class="fas fa-male"></i> Men\'s Collection</h3>';
+			html += '<div class="row">';
+			menProducts.forEach(function (p) {
+				html += renderProductCard(p);
+			});
+			html += '</div></div>';
+		}
+		
+		// Women's Section
+		if (womenProducts.length > 0) {
+			html += '<div class="category-section" data-category="Women">';
+			html += '<h3 class="text-start mb-3 mt-4"><i class="fas fa-female"></i> Women\'s Collection</h3>';
+			html += '<div class="row">';
+			womenProducts.forEach(function (p) {
+				html += renderProductCard(p);
+			});
+			html += '</div></div>';
+		}
+		
+		// Unisex Section
+		if (unisexProducts.length > 0) {
+			html += '<div class="category-section" data-category="Unisex">';
+			html += '<h3 class="text-start mb-3 mt-4"><i class="fas fa-users"></i> Unisex Collection</h3>';
+			html += '<div class="row">';
+			unisexProducts.forEach(function (p) {
+				html += renderProductCard(p);
+			});
+			html += '</div></div>';
+		}
+		
+		html += '</div>';
 		container.innerHTML = html;
 	}
+	
+	function renderProductCard(p) {
+		var html = '<div class="col-lg-4 col-md-6 mb-4 product-item" data-gender="' + p.gender + '">';
+		html += '<div class="card h-100">';
+		html += '<span class="badge bg-secondary position-absolute top-0 end-0 m-2">' + p.gender + '</span>';
+		html += '<a href="product.html?id=' + p.id + '">';
+		html += '<img src="' + p.img + '" loading="lazy" class="card-img-top" alt="' + p.title + '">';
+		html += '</a>';
+		html += '<div class="card-body d-flex flex-column">';
+		html += '<h5 class="card-title">' + p.title + '</h5>';
+		html += '<p class="card-text fs-4 fw-bold text-primary">' + '$' + Number(p.price).toFixed(2) + '</p>';
+		html += '<div class="mt-auto">';
+		html += '<button class="btn btn-primary add-to-cart w-100 mb-2" data-id="' + p.id + '" data-title="' + p.title + '" data-price="' + p.price + '">Add to Cart</button>';
+		html += '<a class="btn btn-outline-secondary w-100" href="product.html?id=' + p.id + '">View Details</a>';
+		html += '</div></div></div></div>';
+		return html;
+	}
+	
+	// Global filter function
+	window.filterProducts = function(category) {
+		// Update button states
+		var buttons = document.querySelectorAll('.btn-group .btn');
+		buttons.forEach(function(btn) { btn.classList.remove('active'); });
+		event.target.classList.add('active');
+		
+		// Show/hide sections
+		var sections = document.querySelectorAll('.category-section');
+		if (category === 'all') {
+			sections.forEach(function(section) { section.style.display = 'block'; });
+		} else {
+			sections.forEach(function(section) {
+				if (section.getAttribute('data-category') === category) {
+					section.style.display = 'block';
+				} else {
+					section.style.display = 'none';
+				}
+			});
+		}
+	};
 
 	var footer = `
 <footer class="footer">
     <div class="container">
-        <div class="row">
-            <div class="col-md-4 mb-4">
-                <h5 class="text-white">Fashion Brand</h5>
-                <p class="small">Premium office wear crafted to make every workday feel exceptional.</p>
-                <div class="mt-3">
-                    <a href="#" class="me-2 text-muted">Privacy</a>
-                    <a href="#" class="me-2 text-muted">Terms</a>
+        <!-- Main Footer Content -->
+        <div class="row py-5">
+            <!-- Brand & About -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <h3 class="footer-brand mb-3">
+                    <span class="brand-apex-footer">APEX</span>
+                    <span class="brand-attire-footer">ATTIRE</span>
+                </h3>
+                <p class="footer-text mb-3">Premium office wear crafted to make every workday feel exceptional. Redefining professional fashion for the modern workplace.</p>
+                <div class="social-icons-footer mt-3">
+                    <a href="#" class="social-icon-footer" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-icon-footer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon-footer" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-icon-footer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                 </div>
             </div>
-            <div class="col-md-3 mb-4">
-                <h6 class="text-white">Shop</h6>
-                <ul class="list-unstyled small">
-                    <li><a href="#" class="text-muted">Suits</a></li>
-                    <li><a href="#" class="text-muted">Blazers</a></li>
-                    <li><a href="#" class="text-muted">Trousers</a></li>
+            
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="footer-heading">Shop</h6>
+                <ul class="footer-links">
+                    <li><a href="products.html">All Products</a></li>
+                    <li><a href="products.html?gender=Men">Men's Collection</a></li>
+                    <li><a href="products.html?gender=Women">Women's Collection</a></li>
+                    <li><a href="products.html">New Arrivals</a></li>
+                    <li><a href="products.html">Best Sellers</a></li>
                 </ul>
             </div>
-            <div class="col-md-3 mb-4">
-                <h6 class="text-white">Company</h6>
-                <ul class="list-unstyled small">
-                    <li><a href="#" class="text-muted">About</a></li>
-                    <li><a href="#" class="text-muted">Careers</a></li>
-                    <li><a href="#" class="text-muted">Contact</a></li>
+            
+            <!-- Company -->
+            <div class="col-lg-2 col-md-6 mb-4">
+                <h6 class="footer-heading">Company</h6>
+                <ul class="footer-links">
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Store Locator</a></li>
                 </ul>
             </div>
-            <div class="col-md-2 mb-4">
-                <h6 class="text-white">Connect</h6>
-                <div class="d-flex gap-2">
-                    <a href="#" class="text-muted">Twitter</a>
-                    <a href="#" class="text-muted">Instagram</a>
+            
+            <!-- Customer Service -->
+            <div class="col-lg-4 col-md-6 mb-4">
+                <h6 class="footer-heading">Contact Us</h6>
+                <ul class="footer-contact">
+                    <li>
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Kampala, Uganda</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-phone"></i>
+                        <a href="tel:+256763033659">+256 763 033 659</a>
+                    </li>
+                    <li>
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:apexAttire@gmail.com">apexAttire@gmail.com</a>
+                    </li>
+                    <li>
+                        <i class="fas fa-clock"></i>
+                        <span>Mon-Sat: 9AM - 6PM</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Newsletter Section -->
+        <div class="footer-newsletter py-4">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-3 mb-lg-0">
+                    <h5 class="text-white mb-2"><i class="fas fa-envelope-open-text me-2"></i>Subscribe to Our Newsletter</h5>
+                    <p class="footer-text mb-0">Get exclusive offers, style tips, and early access to new collections!</p>
+                </div>
+                <div class="col-lg-6">
+                    <form class="newsletter-form">
+                        <div class="input-group">
+                            <input type="email" class="form-control" placeholder="Enter your email address" required>
+                            <button class="btn btn-light" type="submit">
+                                <i class="fas fa-paper-plane me-1"></i> Subscribe
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
-        <div class="text-center small mt-3">© 2025 Fashion Brand. All rights reserved.</div>
+        
+        <!-- Payment Methods & Bottom Bar -->
+        <div class="footer-bottom py-4">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="payment-methods">
+                        <span class="payment-label">We Accept:</span>
+                        <i class="fab fa-cc-visa"></i>
+                        <i class="fab fa-cc-mastercard"></i>
+                        <i class="fab fa-cc-paypal"></i>
+                        <i class="fas fa-mobile-alt" title="Mobile Money"></i>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="footer-legal">
+                        <a href="#">Privacy Policy</a>
+                        <span class="separator">|</span>
+                        <a href="#">Terms of Service</a>
+                        <span class="separator">|</span>
+                        <a href="#">Shipping & Returns</a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <p class="copyright mb-0">© 2025 APEX ATTIRE. All Rights Reserved. Designed with <i class="fas fa-heart text-danger"></i> for Professionals</p>
+            </div>
+        </div>
     </div>
 </footer>
 `;
@@ -285,9 +461,37 @@ document.addEventListener('DOMContentLoaded', function () {
 			<div id="cart-total">$0.00</div>
 		</div>
 		<div class="mt-3">
-				<button id="checkout-btn" class="btn btn-success w-100 mb-2">Checkout (Demo)</button>
-				<!-- PayPal button will render here -->
-				<div id="paypal-button-container" class="mt-2"></div>
+				<h6 class="mb-3">Choose Payment Method:</h6>
+				
+				<!-- Mobile Money Options -->
+				<div class="mb-3">
+					<small class="text-muted d-block mb-2"><i class="fas fa-mobile-alt"></i> Mobile Money</small>
+					<div class="d-grid gap-2">
+						<button id="mtn-momo-btn" class="btn btn-warning text-white w-100">
+							<i class="fas fa-phone"></i> MTN Mobile Money
+						</button>
+						<button id="airtel-money-btn" class="btn w-100" style="background-color: #E40521; color: white;">
+							<i class="fas fa-phone"></i> Airtel Money
+						</button>
+					</div>
+				</div>
+				
+				<hr>
+				
+				<!-- Card & Online Payment Options -->
+				<div class="mb-3">
+					<small class="text-muted d-block mb-2"><i class="fas fa-credit-card"></i> Card & Online Payment</small>
+					<button id="stripe-checkout-btn" class="btn btn-primary w-100 mb-2">
+						<i class="fab fa-cc-stripe"></i> Pay with Card (Stripe)
+					</button>
+					<!-- PayPal button will render here -->
+					<div id="paypal-button-container" class="mt-2"></div>
+				</div>
+				
+				<hr>
+				<button id="checkout-btn" class="btn btn-outline-secondary w-100 mb-2">
+					<small>Demo Checkout (No Payment)</small>
+				</button>
 		</div>
 	</div>
 </div>
@@ -418,12 +622,34 @@ document.addEventListener('DOMContentLoaded', function () {
 	// Event delegation: add to cart buttons
 	document.body.addEventListener('click', function (e) {
 		var target = e.target;
-		if (target.classList.contains('add-to-cart')) {
-			var id = target.getAttribute('data-id');
-			var title = target.getAttribute('data-title');
-			var price = parseFloat(target.getAttribute('data-price')) || 0;
+		// Handle "Add to Cart" button
+		if (target.classList.contains('add-to-cart') || target.closest('.add-to-cart')) {
+			var btn = target.classList.contains('add-to-cart') ? target : target.closest('.add-to-cart');
+			var id = btn.getAttribute('data-id');
+			var title = btn.getAttribute('data-title');
+			var price = parseFloat(btn.getAttribute('data-price')) || 0;
 			addToCart({ id: id, title: title, price: price });
 			// Optionally open the cart offcanvas when an item is added
+			var offcanvasEl = document.getElementById('cartOffcanvas');
+			if (offcanvasEl) {
+				var offcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
+				offcanvas.show();
+			}
+			renderCart();
+		}
+
+		// Handle "Buy Now" button - add to cart and open checkout immediately
+		if (target.classList.contains('buy-now-btn') || target.closest('.buy-now-btn')) {
+			var buyBtn = target.classList.contains('buy-now-btn') ? target : target.closest('.buy-now-btn');
+			var id = buyBtn.getAttribute('data-id');
+			var title = buyBtn.getAttribute('data-title');
+			var price = parseFloat(buyBtn.getAttribute('data-price')) || 0;
+			
+			// Clear cart and add only this item for immediate purchase
+			localStorage.removeItem(STORAGE_KEY);
+			addToCart({ id: id, title: title, price: price });
+			
+			// Open cart offcanvas for checkout
 			var offcanvasEl = document.getElementById('cartOffcanvas');
 			if (offcanvasEl) {
 				var offcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvasEl);
@@ -483,18 +709,229 @@ document.addEventListener('DOMContentLoaded', function () {
 		offcanvasEl.addEventListener('show.bs.offcanvas', renderCart);
 	}
 
-	// PayPal integration (sandbox demo)
+	// ============================================
+	// PAYMENT CONFIGURATION
+	// ============================================
+	// Replace these with your actual keys for production
+	var PAYMENT_CONFIG = {
+		stripe: {
+			publishableKey: 'pk_test_51234567890abcdefghijklmnopqrstuvwxyz', // Replace with your Stripe publishable key
+			enabled: true
+		},
+		paypal: {
+			clientId: 'sb', // Replace 'sb' with your PayPal client-id for production
+			enabled: true,
+			currency: 'USD'
+		},
+		mobileMoney: {
+			// Use Flutterwave or Paystack API for mobile money processing
+			provider: 'flutterwave', // 'flutterwave' or 'paystack'
+			publicKey: 'FLWPUBK_TEST-XXXXXXXXXXXXX', // Replace with your public key
+			enabled: true,
+			supportedNetworks: ['mtn', 'airtel'], // MTN & Airtel
+			currency: 'UGX' // UGX for Uganda, GHS for Ghana, etc.
+		}
+	};
+
+	// ============================================
+	// STRIPE PAYMENT INTEGRATION
+	// ============================================
+	var stripeInstance = null;
+	var stripeLoaded = false;
+
+	function loadStripe(callback) {
+		if (!PAYMENT_CONFIG.stripe.enabled) return;
+		if (window.Stripe && stripeInstance) {
+			stripeLoaded = true;
+			return callback && callback();
+		}
+		if (window.Stripe) {
+			stripeInstance = Stripe(PAYMENT_CONFIG.stripe.publishableKey);
+			stripeLoaded = true;
+			return callback && callback();
+		}
+		var script = document.createElement('script');
+		script.src = 'https://js.stripe.com/v3/';
+		script.onload = function () {
+			stripeInstance = Stripe(PAYMENT_CONFIG.stripe.publishableKey);
+			stripeLoaded = true;
+			if (callback) callback();
+		};
+		script.onerror = function () {
+			console.error('Failed to load Stripe SDK');
+		};
+		document.head.appendChild(script);
+	}
+
+	function handleStripeCheckout() {
+		var cart = getCart();
+		var keys = Object.keys(cart);
+		if (keys.length === 0) {
+			alert('Your cart is empty.');
+			return;
+		}
+
+		loadStripe(function () {
+			if (!stripeInstance) {
+				alert('Stripe is not configured properly. Please check your publishable key.');
+				return;
+			}
+
+			// In a real application, you would:
+			// 1. Send cart data to your server
+			// 2. Create a Checkout Session on your server
+			// 3. Redirect to Stripe Checkout
+			//
+			// For demo purposes, we'll show an alert
+			var total = getCartTotalValue();
+			var itemCount = keys.reduce(function(sum, k) { return sum + cart[k].quantity; }, 0);
+
+			alert(
+				'Stripe Checkout Demo\n\n' +
+				'Total: $' + total.toFixed(2) + '\n' +
+				'Items: ' + itemCount + '\n\n' +
+				'To enable real payments:\n' +
+				'1. Set up a Stripe account at stripe.com\n' +
+				'2. Replace the publishableKey in payment config\n' +
+				'3. Create a server endpoint to handle Checkout Sessions\n' +
+				'4. Update this function to call your server'
+			);
+
+			// Example of what real implementation would look like:
+			// fetch('/create-checkout-session', {
+			//   method: 'POST',
+			//   headers: { 'Content-Type': 'application/json' },
+			//   body: JSON.stringify({ cart: cart })
+			// })
+			// .then(function(response) { return response.json(); })
+			// .then(function(session) {
+			//   return stripeInstance.redirectToCheckout({ sessionId: session.id });
+			// })
+			// .then(function(result) {
+			//   if (result.error) alert(result.error.message);
+			// });
+		});
+	}
+
+	// Add Stripe checkout button handler
+	document.body.addEventListener('click', function (e) {
+		if (e.target && (e.target.id === 'stripe-checkout-btn' || e.target.closest('#stripe-checkout-btn'))) {
+			handleStripeCheckout();
+		}
+	});
+
+	// ============================================
+	// MOBILE MONEY PAYMENT INTEGRATION
+	// ============================================
+
+	function handleMobileMoneyPayment(network) {
+		var cart = getCart();
+		var keys = Object.keys(cart);
+		if (keys.length === 0) {
+			alert('Your cart is empty.');
+			return;
+		}
+
+		if (!PAYMENT_CONFIG.mobileMoney.enabled) {
+			alert('Mobile Money payments are currently disabled.');
+			return;
+		}
+
+		var total = getCartTotalValue();
+		var itemCount = keys.reduce(function(sum, k) { return sum + cart[k].quantity; }, 0);
+		var networkName = network === 'mtn' ? 'MTN Mobile Money' : 'Airtel Money';
+
+		// Prompt for phone number
+		var phoneNumber = prompt(
+			networkName + ' Payment\n\n' +
+			'Total: ' + PAYMENT_CONFIG.mobileMoney.currency + ' ' + (total * 3700).toFixed(0) + '\n' +
+			'Items: ' + itemCount + '\n\n' +
+			'Enter your ' + networkName + ' phone number:'
+		);
+
+		if (!phoneNumber) {
+			return; // User cancelled
+		}
+
+		// Validate phone number (basic)
+		phoneNumber = phoneNumber.replace(/\s+/g, '');
+		if (!/^\+?[0-9]{10,15}$/.test(phoneNumber)) {
+			alert('Invalid phone number. Please enter a valid mobile number.');
+			return;
+		}
+
+		// In a real application, you would:
+		// 1. Send payment request to your server
+		// 2. Server initiates mobile money payment via Flutterwave/Paystack
+		// 3. User receives prompt on their phone to authorize payment
+		// 4. Server receives webhook confirmation
+		// 5. Complete the order
+
+		// Demo implementation
+		alert(
+			networkName + ' Payment Demo\n\n' +
+			'Payment request sent to: ' + phoneNumber + '\n' +
+			'Amount: ' + PAYMENT_CONFIG.mobileMoney.currency + ' ' + (total * 3700).toFixed(0) + '\n\n' +
+			'To enable real mobile money payments:\n' +
+			'1. Sign up at Flutterwave.com or Paystack.com\n' +
+			'2. Get your API keys\n' +
+			'3. Update PAYMENT_CONFIG in main.js\n' +
+			'4. Create server endpoint to process payments\n' +
+			'5. Handle payment webhooks\n\n' +
+			'See PAYMENT_SETUP.md for details.'
+		);
+
+		// Example of what real implementation would look like:
+		// fetch('/initiate-mobile-money', {
+		//   method: 'POST',
+		//   headers: { 'Content-Type': 'application/json' },
+		//   body: JSON.stringify({
+		//     cart: cart,
+		//     phoneNumber: phoneNumber,
+		//     network: network,
+		//     currency: PAYMENT_CONFIG.mobileMoney.currency
+		//   })
+		// })
+		// .then(function(response) { return response.json(); })
+		// .then(function(data) {
+		//   if (data.status === 'success') {
+		//     alert('Payment initiated! Please check your phone to authorize.');
+		//     // Poll for payment status or use webhooks
+		//   } else {
+		//     alert('Payment failed: ' + data.message);
+		//   }
+		// });
+	}
+
+	// MTN Mobile Money button handler
+	document.body.addEventListener('click', function (e) {
+		if (e.target && (e.target.id === 'mtn-momo-btn' || e.target.closest('#mtn-momo-btn'))) {
+			handleMobileMoneyPayment('mtn');
+		}
+	});
+
+	// Airtel Money button handler
+	document.body.addEventListener('click', function (e) {
+		if (e.target && (e.target.id === 'airtel-money-btn' || e.target.closest('#airtel-money-btn'))) {
+			handleMobileMoneyPayment('airtel');
+		}
+	});
+
+	// ============================================
+	// PAYPAL PAYMENT INTEGRATION
+	// ============================================
 	var paypalSdkLoaded = false;
 	var paypalRendered = false;
 
 	function loadPayPalSDK(callback) {
+		if (!PAYMENT_CONFIG.paypal.enabled) return;
 		if (window.paypal) {
 			paypalSdkLoaded = true;
 			return callback && callback();
 		}
 		var script = document.createElement('script');
-		// Using sandbox client-id 'sb' for demo. Replace with your live client-id for production.
-		script.src = 'https://www.paypal.com/sdk/js?client-id=sb&currency=USD';
+		// Using configured client-id. Replace 'sb' with your live client-id for production.
+		script.src = 'https://www.paypal.com/sdk/js?client-id=' + PAYMENT_CONFIG.paypal.clientId + '&currency=' + PAYMENT_CONFIG.paypal.currency;
 		script.onload = function () {
 			paypalSdkLoaded = true;
 			if (callback) callback();
@@ -641,4 +1078,43 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         });
+    });
+
+    // Newsletter subscription handler
+    document.addEventListener('DOMContentLoaded', function() {
+        const newsletterForm = document.querySelector('.newsletter-form');
+        
+        if (newsletterForm) {
+            newsletterForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const emailInput = this.querySelector('input[type="email"]');
+                const email = emailInput.value;
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                
+                // Change button state
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Subscribing...';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(function() {
+                    // Success state
+                    submitBtn.innerHTML = '<i class="fas fa-check me-1"></i> Subscribed!';
+                    submitBtn.classList.add('btn-success');
+                    
+                    alert('Thank you for subscribing!\n\nWelcome to APEX ATTIRE newsletter. You\'ll receive exclusive offers and style tips at ' + email);
+                    
+                    // Reset form
+                    emailInput.value = '';
+                    
+                    // Reset button after 3 seconds
+                    setTimeout(function() {
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.classList.remove('btn-success');
+                        submitBtn.disabled = false;
+                    }, 3000);
+                }, 1500);
+            });
+        }
     });
